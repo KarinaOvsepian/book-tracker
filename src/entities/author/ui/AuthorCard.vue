@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { AUTHOR_CONFIG } from '../model/constants';
 import type { Author } from '../model/types';
@@ -17,10 +17,22 @@ const initials = computed(() =>
     .join('')
 );
 
-function handleImageError(event: Event): void {
-  const image = event.currentTarget;
-  if (image instanceof HTMLImageElement) {
-    image.src = AUTHOR_CONFIG.PHOTO_FALLBACK_URL;
+const photoUrl = ref(props.author.photoUrl);
+const photoFailed = ref(false);
+
+watch(
+  () => props.author.photoUrl,
+  (newPhotoUrl) => {
+    photoUrl.value = newPhotoUrl;
+    photoFailed.value = false;
+  }
+);
+
+function handleImageError(): void {
+  if (photoUrl.value !== AUTHOR_CONFIG.PHOTO_FALLBACK_URL) {
+    photoUrl.value = AUTHOR_CONFIG.PHOTO_FALLBACK_URL;
+  } else {
+    photoFailed.value = true;
   }
 }
 </script>
@@ -33,7 +45,8 @@ function handleImageError(event: Event): void {
       class="relative flex h-32 w-24 shrink-0 items-center justify-center self-center overflow-hidden rounded-xl bg-slate-100 text-xl font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-300 sm:self-start"
     >
       <img
-        :src="author.photoUrl"
+        v-if="!photoFailed"
+        :src="photoUrl"
         :alt="author.name"
         class="absolute inset-0 h-full w-full object-cover"
         @error="handleImageError"
