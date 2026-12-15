@@ -64,7 +64,7 @@ export function mapBookDetails(dto: BookWorkDetailsDto): BookDetails {
 
   return {
     workId: stripPrefix(dto.key, OPEN_LIBRARY_KEY_PREFIX.WORK),
-    title: dto.title,
+    title: dto.title.trim(),
     description: normalizeDescription(dto.description),
     subjects: dto.subjects ?? [],
     authorIds,
