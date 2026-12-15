@@ -13,7 +13,7 @@ const initials = computed(() =>
     .split(/\s+/)
     .filter((part) => part.length > 0)
     .slice(0, 2)
-    .map((part) => part.charAt(0).toUpper())
+    .map((part) => part.charAt(0).toUpperCase())
     .join('')
 );
 
