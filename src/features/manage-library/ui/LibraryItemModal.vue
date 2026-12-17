@@ -2,7 +2,6 @@
 import { computed, watch } from 'vue';
 import { useForm } from 'vee-validate';
 import { toTypedSchema } from '@vee-validate/zod';
-import { z } from 'zod';
 import {
   READING_STATUS,
   REVIEW_LIMITS,
@@ -10,6 +9,7 @@ import {
   type ReadingStatus,
 } from '@/entities/library-item';
 import { BaseModal, TOAST_TYPE, useToastStore } from '@/shared';
+import { libraryItemSchema, type LibraryItemFormValues } from '../model/libraryItemSchema';
 import type { LibraryBookTarget } from '../model/types';
 
 const props = defineProps<{
@@ -38,29 +38,15 @@ const RATING_VALUES = Array.from(
   (_, index) => REVIEW_LIMITS.MIN_RATING + index
 );
 
-const validationSchema = toTypedSchema(
-  z.object({
-    status: z.enum([READING_STATUS.WANT_TO_READ, READING_STATUS.READING, READING_STATUS.COMPLETED]),
-    rating: z.union([
-      z.number().int().min(REVIEW_LIMITS.MIN_RATING).max(REVIEW_LIMITS.MAX_RATING),
-      z.null(),
-    ]),
-    note: z
-      .string()
-      .max(
-        REVIEW_LIMITS.MAX_NOTE_LENGTH,
-        `Максимальна довжина нотатки — ${REVIEW_LIMITS.MAX_NOTE_LENGTH} символів`
-      ),
-  })
-);
+const DEFAULT_VALUES: LibraryItemFormValues = {
+  status: READING_STATUS.WANT_TO_READ,
+  rating: null,
+  note: '',
+};
 
 const { handleSubmit, errors, defineField, resetForm, meta, setFieldValue } = useForm({
-  validationSchema,
-  initialValues: {
-    status: READING_STATUS.WANT_TO_READ,
-    rating: null,
-    note: '',
-  },
+  validationSchema: toTypedSchema(libraryItemSchema),
+  initialValues: { ...DEFAULT_VALUES },
 });
 
 const [status] = defineField('status');
@@ -77,6 +63,11 @@ const modalTitle = computed(() =>
 
 const noteLength = computed(() => (note.value ?? '').length);
 
+function resetToDefault(): void {
+  resetForm({ values: { ...DEFAULT_VALUES } });
+  emit('dirty-change', false);
+}
+
 watch(
   () => meta.value.dirty,
   (isDirty) => {
@@ -88,6 +79,7 @@ watch(
   [() => props.open, () => props.book],
   ([isOpen, currentBook]) => {
     if (!isOpen || !currentBook) {
+      resetToDefault();
       return;
     }
 
@@ -99,6 +91,7 @@ watch(
         note: saved?.note ?? '',
       },
     });
+    emit('dirty-change', false);
   },
   { immediate: true }
 );
@@ -126,6 +119,7 @@ const onSubmit = handleSubmit(async (values) => {
   );
 
   resetForm({ values });
+  emit('dirty-change', false);
   emit('saved');
   emit('close');
 });
@@ -137,6 +131,7 @@ async function handleRemove(): Promise<void> {
 
   await libraryStore.removeItem(existingItem.value.id);
   toastStore.showToast('Книгу видалено з бібліотеки', TOAST_TYPE.INFO);
+  resetToDefault();
   emit('removed');
   emit('close');
 }
@@ -145,6 +140,7 @@ function handleClose(): void {
   if (libraryStore.isPending) {
     return;
   }
+  resetToDefault();
   emit('close');
 }
 </script>
@@ -177,7 +173,7 @@ function handleClose(): void {
         </div>
       </div>
 
-      <form id="manage-library-form" class="space-y-4" @submit.prevent="onSubmit">
+      <form id="library-item-form" class="space-y-4" @submit.prevent="onSubmit">
         <div>
           <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
             Статус читання
@@ -208,6 +204,7 @@ function handleClose(): void {
           <div class="flex items-center justify-between mb-2">
             <label class="text-sm font-medium text-slate-700 dark:text-slate-300">
               Власна оцінка ({{ REVIEW_LIMITS.MIN_RATING }}–{{ REVIEW_LIMITS.MAX_RATING }})
+              <span v-if="status === READING_STATUS.COMPLETED" class="text-rose-500">*</span>
             </label>
             <button
               v-if="rating !== null"
@@ -302,7 +299,7 @@ function handleClose(): void {
 
           <button
             type="submit"
-            form="manage-library-form"
+            form="library-item-form"
             :disabled="libraryStore.isPending"
             class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60 transition-colors"
           >

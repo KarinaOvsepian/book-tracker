@@ -94,7 +94,7 @@ function handleSortChange(event: Event): void {
         <span>{{ option.label }}</span>
         <span
           v-if="getTabCount(option.value) !== undefined"
-          class="rounded-full px-1.5 py-0.2 text-xs"
+          class="rounded-full px-1.5 py-0.5 text-xs"
           :class="
             status === option.value
               ? 'bg-white/20 text-white'
@@ -121,7 +121,7 @@ function handleSortChange(event: Event): void {
         <select
           :value="sort"
           aria-label="Сортування бібліотеки"
-          class="w-full sm:w-52 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none"
+          class="min-w-0 flex-1 sm:w-52 sm:flex-none rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-indigo-500 focus:outline-none"
           @change="handleSortChange"
         >
           <option v-for="option in SORT_OPTIONS" :key="option.value" :value="option.value">
@@ -132,7 +132,7 @@ function handleSortChange(event: Event): void {
         <button
           v-if="hasActiveFilters"
           type="button"
-          class="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition-colors"
+          class="shrink-0 rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 whitespace-nowrap transition-colors"
           @click="emit('reset')"
         >
           Скинути
