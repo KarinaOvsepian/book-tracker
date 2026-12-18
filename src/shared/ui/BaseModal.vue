@@ -1,3 +1,7 @@
+<script lang="ts">
+const openModalIds: symbol[] = [];
+</script>
+
 <script setup lang="ts">
 import { nextTick, onUnmounted, ref, watch } from 'vue';
 
@@ -13,8 +17,25 @@ const emit = defineEmits<{
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+const modalId = Symbol('modal');
 const panelRef = ref<HTMLElement | null>(null);
 let previouslyFocused: HTMLElement | null = null;
+
+function registerModal(): void {
+  if (!openModalIds.includes(modalId)) {
+    openModalIds.push(modalId);
+  }
+}
+
+function unregisterModal(): void {
+  const index = openModalIds.indexOf(modalId);
+
+  if (index !== -1) {
+    openModalIds.splice(index, 1);
+  }
+
+  document.body.style.overflow = openModalIds.length > 0 ? 'hidden' : '';
+}
 
 function trapFocus(event: KeyboardEvent) {
   const panel = panelRef.value;
@@ -43,7 +64,7 @@ function trapFocus(event: KeyboardEvent) {
 }
 
 function handleKeydown(event: KeyboardEvent) {
-  if (!props.open) {
+  if (!props.open || openModalIds[openModalIds.length - 1] !== modalId) {
     return;
   }
 
@@ -60,12 +81,13 @@ watch(
     if (isOpen) {
       previouslyFocused =
         document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      registerModal();
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeydown);
       await nextTick();
       panelRef.value?.focus();
     } else {
-      document.body.style.overflow = '';
+      unregisterModal();
       window.removeEventListener('keydown', handleKeydown);
       previouslyFocused?.focus();
       previouslyFocused = null;
@@ -75,7 +97,7 @@ watch(
 );
 
 onUnmounted(() => {
-  document.body.style.overflow = '';
+  unregisterModal();
   window.removeEventListener('keydown', handleKeydown);
 });
 </script>
