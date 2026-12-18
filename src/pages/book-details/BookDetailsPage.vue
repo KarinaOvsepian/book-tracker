@@ -52,7 +52,7 @@ function getBackPath(): string | null {
 }
 
 function isCatalogPath(path: string): boolean {
-  const pathname = path.split('?')[0];
+  const pathname = path.split(/[?#]/)[0];
   return pathname === APP_ROUTES.BOOKS;
 }
 
