@@ -6,9 +6,9 @@ import { BookCard, BookCardSkeleton } from '@/entities/book';
 import { useBookPrefetch } from '@/features/prefetch-book';
 import { BookSearchInput } from '@/features/search-books';
 import { BookSortSelect } from '@/features/sort-books';
-import { EmptyState, ErrorState, PAGINATION_CONFIG } from '@/shared';
+import { EmptyState, ErrorState, PAGINATION_CONFIG, ROUTE_NAMES } from '@/shared';
 
-import { CATALOG_LOCALE, CATALOG_ROUTE, CATALOG_STATUS } from '../model/constants';
+import { CATALOG_LOCALE, CATALOG_STATUS } from '../model/constants';
 import { useBookCatalog } from '../model/useBookCatalog';
 import CatalogPagination from './CatalogPagination.vue';
 
@@ -33,9 +33,7 @@ const hasBooks = computed(() => status.value === CATALOG_STATUS.SUCCESS && items
 const totalLabel = computed(() => total.value.toLocaleString(CATALOG_LOCALE));
 
 function openBook(workId: string): void {
-  void router.push({
-    path: `${CATALOG_ROUTE.BOOK_DETAILS_PREFIX}/${encodeURIComponent(workId)}`,
-  });
+  void router.push({ name: ROUTE_NAMES.BOOK_DETAILS, params: { workId } });
 }
 
 function onBookIntent(workId: string): void {

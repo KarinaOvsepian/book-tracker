@@ -16,8 +16,4 @@ export const CATALOG_LIMITS = {
   MAX_PAGES: 100,
 } as const;
 
-export const CATALOG_ROUTE = {
-  BOOK_DETAILS_PREFIX: '/books',
-} as const;
-
 export const CATALOG_LOCALE = 'uk-UA';
