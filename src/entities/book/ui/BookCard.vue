@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import type { Book } from '../model/types';
 
 const props = defineProps<{
@@ -12,6 +12,12 @@ const emit = defineEmits<{
 }>();
 
 const coverFailed = ref(false);
+watch(
+  () => props.book.coverUrl,
+  () => {
+    coverFailed.value = false;
+  }
+);
 
 const authorLabel = computed(() =>
   props.book.authorNames.length > 0 ? props.book.authorNames.join(', ') : 'Автор невідомий'
