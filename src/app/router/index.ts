@@ -38,12 +38,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: APP_ROUTES.LIBRARY,
     name: ROUTE_NAMES.LIBRARY,
-    component: () => import('./RoutePlaceholder.vue'),
-    props: {
-      title: 'Моя бібліотека',
-      description:
-        'Захищений маршрут доступний! Сюди буде підключено LibraryPage після злиття гілки feature/page-library-profile.',
-    },
+    component: () => import('@/pages/library').then((module) => module.LibraryPage),
     meta: {
       title: 'Моя бібліотека',
       requiresAuth: true,
@@ -52,12 +47,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: APP_ROUTES.PROFILE,
     name: ROUTE_NAMES.PROFILE,
-    component: () => import('./RoutePlaceholder.vue'),
-    props: {
-      title: 'Профіль читача',
-      description:
-        'Захищений маршрут доступний! Сюди буде підключено ProfilePage після злиття гілки feature/page-library-profile.',
-    },
+    component: () => import('@/pages/profile').then((module) => module.ProfilePage),
     meta: {
       title: 'Профіль читача',
       requiresAuth: true,
