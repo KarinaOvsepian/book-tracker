@@ -48,8 +48,14 @@ async function request<T>(endpoint: string, config: RequestConfig = {}): Promise
     requestHeaders['Content-Type'] = 'application/json';
   }
 
+  const timeoutSignal = AbortSignal.timeout(API_CONFIG.DEFAULT_TIMEOUT_MS);
+  const signal = restInit.signal
+    ? AbortSignal.any([restInit.signal, timeoutSignal])
+    : timeoutSignal;
+
   const response = await fetch(url, {
     ...restInit,
+    signal,
     headers: requestHeaders,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
