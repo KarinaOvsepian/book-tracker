@@ -21,7 +21,7 @@ const emit = defineEmits<{
     role="alert"
     class="rounded-2xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/70 dark:bg-rose-950/30 p-6 text-center space-y-3"
   >
-    <h3 class="text-base font-bold text-rose-800 dark:text-rose-200">{{ title }}</h3>
+    <h2 class="text-base font-bold text-rose-800 dark:text-rose-200">{{ title }}</h2>
     <p class="text-sm text-rose-600 dark:text-rose-300 max-w-md mx-auto">{{ message }}</p>
     <div v-if="showRetry" class="pt-1">
       <button
