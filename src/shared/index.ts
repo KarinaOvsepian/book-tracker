@@ -11,3 +11,8 @@ export { default as BaseModal } from './ui/BaseModal.vue';
 export { default as EmptyState } from './ui/EmptyState.vue';
 export { default as ErrorState } from './ui/ErrorState.vue';
 export { default as ToastContainer } from './ui/ToastContainer.vue';
+
+export { APP_NAME, APP_ROUTES, ROUTE_NAMES } from './config/routes';
+export type { AppRoutePath, RouteName } from './config/routes';
+
+export { resolveSafeRedirect } from './lib/safeRedirect';
