@@ -80,6 +80,7 @@ onUnmounted(() => {
         <RouterLink
           :to="APP_ROUTES.BOOKS"
           class="inline-flex shrink-0 items-center gap-2 text-base font-extrabold tracking-tight text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 rounded-lg sm:text-lg dark:text-indigo-400"
+          @click="closeMenu"
         >
           <svg
             aria-hidden="true"
@@ -216,6 +217,7 @@ onUnmounted(() => {
                   ? 'bg-indigo-600 text-white'
                   : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
               "
+              @click="closeMenu"
             >
               <span>{{ item.label }}</span>
               <span
@@ -257,6 +259,7 @@ onUnmounted(() => {
               v-else
               :to="APP_ROUTES.LOGIN"
               class="inline-flex h-10 w-full items-center justify-center rounded-xl bg-indigo-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-indigo-700"
+              @click="closeMenu"
             >
               Увійти
             </RouterLink>

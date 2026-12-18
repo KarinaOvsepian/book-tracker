@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { RouterView } from 'vue-router';
 import { ToastContainer } from '@/shared';
-import { AppHeader } from '@/widgets/app-header';
+import { AppHeader } from '@/widgets/header';
 </script>
 
 <template>
