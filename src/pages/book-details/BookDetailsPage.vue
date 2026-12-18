@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { EmptyState, ErrorState } from '@/shared';
+import {
+  LibraryActionButton,
+  LibraryItemModal,
+  type LibraryBookTarget,
+} from '@/features/manage-library';
 import { BOOK_DETAILS_ERROR, BookDetailsView, useBookDetails } from '@/widgets/book-details-view';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 const ROUTES = {
@@ -17,6 +22,28 @@ const workId = computed(() => {
 });
 
 const { book, authors, isLoading, error, retry } = useBookDetails(workId);
+const isLibraryModalOpen = ref(false);
+
+const libraryBookTarget = computed<LibraryBookTarget | null>(() => {
+  if (!book.value) {
+    return null;
+  }
+
+  return {
+    workId: book.value.workId,
+    title: book.value.title,
+    authorName: authors.value.map((author) => author.name).join(', ') || 'Автор невідомий',
+    coverUrl: book.value.coverUrl ?? '',
+  };
+});
+
+function openLibraryModal(): void {
+  isLibraryModalOpen.value = true;
+}
+
+function closeLibraryModal(): void {
+  isLibraryModalOpen.value = false;
+}
 
 function getBackPath(): string | null {
   const state: unknown = window.history.state;
@@ -97,6 +124,15 @@ function goBack(): void {
       @retry="retry"
     />
 
-    <BookDetailsView v-else-if="book" :book="book" :authors="authors" />
+    <BookDetailsView v-else-if="book" :book="book" :authors="authors">
+      <template #actions>
+        <LibraryActionButton :work-id="book.workId" @click="openLibraryModal" />
+        <LibraryItemModal
+          :open="isLibraryModalOpen"
+          :book="libraryBookTarget"
+          @close="closeLibraryModal"
+        />
+      </template>
+    </BookDetailsView>
   </section>
 </template>
