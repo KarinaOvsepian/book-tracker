@@ -44,15 +44,21 @@ async function request<T>(endpoint: string, config: RequestConfig = {}): Promise
     ...(headers as Record<string, string>),
   };
 
-  if (body !== undefined) {
-    requestHeaders['Content-Type'] = 'application/json';
-  }
+    if (body !== undefined) {
+        requestHeaders['Content-Type'] = 'application/json';
+    }
 
-  const response = await fetch(url, {
-    ...restInit,
-    headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
-  });
+    const timeoutSignal = AbortSignal.timeout(API_CONFIG.DEFAULT_TIMEOUT_MS);
+    const signal = restInit.signal
+        ? AbortSignal.any([restInit.signal, timeoutSignal])
+        : timeoutSignal;
+
+    const response = await fetch(url, {
+        ...restInit,
+        signal,
+        headers: requestHeaders,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
 
   if (!response.ok) {
     throw new HttpError(response.status, response.statusText);
