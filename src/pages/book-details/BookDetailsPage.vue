@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { EmptyState, ErrorState } from '@/shared';
+import { APP_ROUTES, EmptyState, ErrorState } from '@/shared';
 import {
   LibraryActionButton,
   LibraryItemModal,
@@ -8,10 +8,6 @@ import {
 import { BOOK_DETAILS_ERROR, BookDetailsView, useBookDetails } from '@/widgets/book-details-view';
 import { computed, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
-
-const ROUTES = {
-  BOOKS: '/books',
-} as const;
 
 const route = useRoute();
 const router = useRouter();
@@ -57,7 +53,7 @@ function getBackPath(): string | null {
 
 function isCatalogPath(path: string): boolean {
   const pathname = path.split('?')[0];
-  return pathname === ROUTES.BOOKS;
+  return pathname === APP_ROUTES.BOOKS;
 }
 
 function goBack(): void {
@@ -68,7 +64,7 @@ function goBack(): void {
     return;
   }
 
-  void router.push(ROUTES.BOOKS);
+  void router.push(APP_ROUTES.BOOKS);
 }
 </script>
 
@@ -110,7 +106,7 @@ function goBack(): void {
     >
       <template #action>
         <RouterLink
-          :to="ROUTES.BOOKS"
+          :to="APP_ROUTES.BOOKS"
           class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         >
           Перейти до каталогу
