@@ -49,7 +49,7 @@ const authorLabel = computed(() =>
     </div>
 
     <div class="flex flex-1 flex-col gap-1 p-3">
-      <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">
+      <h2 class="text-sm font-bold text-slate-900 dark:text-slate-100">
         <button
           type="button"
           class="line-clamp-2 text-left focus:outline-none after:absolute after:inset-0"
@@ -57,9 +57,9 @@ const authorLabel = computed(() =>
         >
           {{ book.title }}
         </button>
-      </h3>
+      </h2>
       <p class="line-clamp-1 text-xs text-slate-600 dark:text-slate-400">{{ authorLabel }}</p>
-      <p v-if="book.firstPublishYear" class="text-xs text-slate-500 dark:text-slate-500">
+      <p v-if="book.firstPublishYear" class="text-xs text-slate-500 dark:text-slate-400">
         {{ book.firstPublishYear }}
       </p>
     </div>
