@@ -11,12 +11,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: APP_ROUTES.BOOKS,
     name: ROUTE_NAMES.CATALOG,
-    component: () => import('./RoutePlaceholder.vue'),
-    props: {
-      title: 'Каталог книг',
-      description:
-        'Сюди буде підключено сторінку CatalogPage після злиття гілки feature/page-catalog.',
-    },
+    component: () => import('@/pages/catalog').then((module) => module.CatalogPage),
     meta: {
       title: 'Каталог книг',
     },
@@ -24,13 +19,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: APP_ROUTES.BOOK_DETAILS,
     name: ROUTE_NAMES.BOOK_DETAILS,
-    component: () => import('./RoutePlaceholder.vue'),
-    props: {
-      title: 'Деталі книги',
-      showWorkId: true,
-      description:
-        'Сюди буде підключено сторінку BookDetailsPage після злиття гілки feature/page-book-details.',
-    },
+    component: () => import('@/pages/book-details').then((module) => module.BookDetailsPage),
     meta: {
       title: 'Деталі книги',
     },
