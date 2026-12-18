@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onUnmounted, watch } from 'vue';
+import { nextTick, onUnmounted, ref, watch } from 'vue';
 
 const props = defineProps<{
   open: boolean;
@@ -10,21 +10,65 @@ const emit = defineEmits<{
   close: [];
 }>();
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+const panelRef = ref<HTMLElement | null>(null);
+let previouslyFocused: HTMLElement | null = null;
+
+function trapFocus(event: KeyboardEvent) {
+  const panel = panelRef.value;
+  if (!panel) {
+    return;
+  }
+
+  const focusable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
+  if (focusable.length === 0) {
+    event.preventDefault();
+    panel.focus();
+    return;
+  }
+
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  const active = document.activeElement;
+
+  if (event.shiftKey && (active === first || active === panel)) {
+    event.preventDefault();
+    last.focus();
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 function handleKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && props.open) {
+  if (!props.open) {
+    return;
+  }
+
+  if (event.key === 'Escape') {
     emit('close');
+  } else if (event.key === 'Tab') {
+    trapFocus(event);
   }
 }
 
 watch(
   () => props.open,
-  (isOpen) => {
+  async (isOpen) => {
     if (isOpen) {
+      previouslyFocused =
+        document.activeElement instanceof HTMLElement ? document.activeElement : null;
       document.body.style.overflow = 'hidden';
       window.addEventListener('keydown', handleKeydown);
+      await nextTick();
+      panelRef.value?.focus();
     } else {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', handleKeydown);
+      previouslyFocused?.focus();
+      previouslyFocused = null;
     }
   },
   { immediate: true }
@@ -55,7 +99,9 @@ onUnmounted(() => {
         @click.self="emit('close')"
       >
         <div
-          class="w-full sm:max-w-lg max-h-[90dvh] flex flex-col rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"
+          ref="panelRef"
+          tabindex="-1"
+          class="w-full sm:max-w-lg max-h-[90dvh] flex flex-col focus:outline-none rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl"
         >
           <div
             class="flex items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 px-5 py-4 shrink-0"
