@@ -1,5 +1,6 @@
 import { bookRepository } from '@/entities/book';
 import type { Book, BookSearchResult } from '@/entities/book';
+import { HttpError } from '@/shared';
 import { computed, onScopeDispose, shallowRef, toValue, watch } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
 import { CATALOG_LIMITS, CATALOG_STATUS } from './constants';
@@ -29,6 +30,12 @@ export function useCatalogSearch(params: MaybeRefOrGetter<CatalogParams>) {
 
     const { query, sort, page } = toValue(params);
 
+    if (query.trim().length > 0 && query.trim().length < CATALOG_LIMITS.MIN_SEARCH_LENGTH) {
+      result.value = null;
+      status.value = CATALOG_STATUS.INVALID_QUERY;
+      return;
+    }
+
     try {
       const response = await bookRepository.searchBooks({
         query,
@@ -43,12 +50,15 @@ export function useCatalogSearch(params: MaybeRefOrGetter<CatalogParams>) {
 
       result.value = response;
       status.value = CATALOG_STATUS.SUCCESS;
-    } catch {
+    } catch (error) {
       if (currentController.signal.aborted) {
         return;
       }
 
-      status.value = CATALOG_STATUS.ERROR;
+      status.value =
+        error instanceof HttpError && error.status === 422
+          ? CATALOG_STATUS.INVALID_QUERY
+          : CATALOG_STATUS.ERROR;
     }
   }
 
