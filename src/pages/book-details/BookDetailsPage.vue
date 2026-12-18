@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { APP_ROUTES, EmptyState, ErrorState } from '@/shared';import {
+import { APP_ROUTES, EmptyState, ErrorState } from '@/shared';
+import {
   LibraryActionButton,
   LibraryItemModal,
   type LibraryBookTarget,
@@ -105,8 +106,8 @@ function goBack(): void {
     >
       <template #action>
         <RouterLink
-            :to="APP_ROUTES.BOOKS"
-            class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          :to="APP_ROUTES.BOOKS"
+          class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
         >
           Перейти до каталогу
         </RouterLink>
