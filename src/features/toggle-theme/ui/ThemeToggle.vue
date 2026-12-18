@@ -14,7 +14,6 @@ const themeStore = useThemeStore();
   >
     <svg
       v-if="themeStore.isDark"
-      aria-hidden="true"
       class="h-4 w-4 text-amber-400 shrink-0"
       viewBox="0 0 24 24"
       fill="none"
@@ -28,7 +27,6 @@ const themeStore = useThemeStore();
     </svg>
     <svg
       v-else
-      aria-hidden="true"
       class="h-4 w-4 text-slate-600 shrink-0"
       viewBox="0 0 24 24"
       fill="none"

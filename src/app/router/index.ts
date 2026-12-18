@@ -4,98 +4,98 @@ import { useSessionStore } from '@/entities/session';
 import { APP_NAME, APP_ROUTES, ROUTE_NAMES, resolveSafeRedirect } from '@/shared';
 
 const routes: RouteRecordRaw[] = [
-    {
-        path: APP_ROUTES.HOME,
-        redirect: { name: ROUTE_NAMES.CATALOG },
+  {
+    path: APP_ROUTES.HOME,
+    redirect: { name: ROUTE_NAMES.CATALOG },
+  },
+  {
+    path: APP_ROUTES.BOOKS,
+    name: ROUTE_NAMES.CATALOG,
+    component: () => import('@/pages/catalog').then((module) => module.CatalogPage),
+    meta: {
+      title: 'Каталог книг',
     },
-    {
-        path: APP_ROUTES.BOOKS,
-        name: ROUTE_NAMES.CATALOG,
-        component: () => import('@/pages/catalog').then((module) => module.CatalogPage),
-        meta: {
-            title: 'Каталог книг',
-        },
+  },
+  {
+    path: APP_ROUTES.BOOK_DETAILS,
+    name: ROUTE_NAMES.BOOK_DETAILS,
+    component: () => import('@/pages/book-details').then((module) => module.BookDetailsPage),
+    meta: {
+      title: 'Деталі книги',
     },
-    {
-        path: APP_ROUTES.BOOK_DETAILS,
-        name: ROUTE_NAMES.BOOK_DETAILS,
-        component: () => import('@/pages/book-details').then((module) => module.BookDetailsPage),
-        meta: {
-            title: 'Деталі книги',
-        },
+  },
+  {
+    path: APP_ROUTES.LIBRARY,
+    name: ROUTE_NAMES.LIBRARY,
+    component: () => import('@/pages/library').then((module) => module.LibraryPage),
+    meta: {
+      title: 'Моя бібліотека',
+      requiresAuth: true,
     },
-    {
-        path: APP_ROUTES.LIBRARY,
-        name: ROUTE_NAMES.LIBRARY,
-        component: () => import('@/pages/library').then((module) => module.LibraryPage),
-        meta: {
-            title: 'Моя бібліотека',
-            requiresAuth: true,
-        },
+  },
+  {
+    path: APP_ROUTES.PROFILE,
+    name: ROUTE_NAMES.PROFILE,
+    component: () => import('@/pages/profile').then((module) => module.ProfilePage),
+    meta: {
+      title: 'Профіль читача',
+      requiresAuth: true,
     },
-    {
-        path: APP_ROUTES.PROFILE,
-        name: ROUTE_NAMES.PROFILE,
-        component: () => import('@/pages/profile').then((module) => module.ProfilePage),
-        meta: {
-            title: 'Профіль читача',
-            requiresAuth: true,
-        },
+  },
+  {
+    path: APP_ROUTES.LOGIN,
+    name: ROUTE_NAMES.LOGIN,
+    component: () => import('@/pages/login').then((module) => module.LoginPage),
+    meta: {
+      title: 'Вхід',
+      guestOnly: true,
     },
-    {
-        path: APP_ROUTES.LOGIN,
-        name: ROUTE_NAMES.LOGIN,
-        component: () => import('@/pages/login').then((module) => module.LoginPage),
-        meta: {
-            title: 'Вхід',
-            guestOnly: true,
-        },
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: ROUTE_NAMES.NOT_FOUND,
+    component: () => import('@/pages/not-found').then((module) => module.NotFoundPage),
+    meta: {
+      title: 'Сторінку не знайдено',
     },
-    {
-        path: '/:pathMatch(.*)*',
-        name: ROUTE_NAMES.NOT_FOUND,
-        component: () => import('@/pages/not-found').then((module) => module.NotFoundPage),
-        meta: {
-            title: 'Сторінку не знайдено',
-        },
-    },
+  },
 ];
 
 export const router = createRouter({
-    history: createWebHistory(import.meta.env.BASE_URL),
-    routes,
-    scrollBehavior(to, from, savedPosition) {
-        if (savedPosition) {
-            return savedPosition;
-        }
+  history: createWebHistory(import.meta.env.BASE_URL),
+  routes,
+  scrollBehavior(to, from, savedPosition) {
+    if (savedPosition) {
+      return savedPosition;
+    }
 
-        if (to.path === from.path) {
-            return false;
-        }
+    if (to.path === from.path) {
+      return false;
+    }
 
-        return { top: 0 };
-    },
+    return { top: 0 };
+  },
 });
 
 router.beforeEach((to) => {
-    const sessionStore = useSessionStore(pinia);
+  const sessionStore = useSessionStore(pinia);
 
-    if (to.meta.requiresAuth && !sessionStore.isAuthenticated) {
-        return {
-            path: APP_ROUTES.LOGIN,
-            query: { redirect: to.fullPath },
-            replace: true,
-        };
-    }
+  if (to.meta.requiresAuth && !sessionStore.isAuthenticated) {
+    return {
+      path: APP_ROUTES.LOGIN,
+      query: { redirect: to.fullPath },
+      replace: true,
+    };
+  }
 
-    if (to.meta.guestOnly && sessionStore.isAuthenticated) {
-        const target = resolveSafeRedirect(to.query.redirect, APP_ROUTES.LIBRARY);
-        return { path: target, replace: true };
-    }
+  if (to.meta.guestOnly && sessionStore.isAuthenticated) {
+    const target = resolveSafeRedirect(to.query.redirect, APP_ROUTES.LIBRARY);
+    return { path: target, replace: true };
+  }
 
-    return true;
+  return true;
 });
 
 router.afterEach((to) => {
-    document.title = to.meta.title ? `${to.meta.title} — ${APP_NAME}` : APP_NAME;
+  document.title = to.meta.title ? `${to.meta.title} — ${APP_NAME}` : APP_NAME;
 });
