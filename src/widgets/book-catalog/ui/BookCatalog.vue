@@ -29,6 +29,7 @@ const {
 } = useBookCatalog();
 
 const isEmpty = computed(() => status.value === CATALOG_STATUS.SUCCESS && items.value.length === 0);
+const isInvalidQuery = computed(() => status.value === CATALOG_STATUS.INVALID_QUERY);
 const hasBooks = computed(() => status.value === CATALOG_STATUS.SUCCESS && items.value.length > 0);
 const totalLabel = computed(() => total.value.toLocaleString(CATALOG_LOCALE));
 
@@ -79,6 +80,22 @@ function changePage(nextPage: number): void {
       message="Перевірте з'єднання з інтернетом і спробуйте ще раз."
       @retry="retry"
     />
+
+    <EmptyState
+      v-else-if="isInvalidQuery"
+      title="Уточніть пошуковий запит"
+      description="Введіть щонайменше 3 символи або використайте більш конкретне слово."
+    >
+      <template #action>
+        <button
+          type="button"
+          class="inline-flex h-11 items-center justify-center rounded-xl bg-indigo-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-indigo-700 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
+          @click="resetFilters"
+        >
+          Скинути фільтри
+        </button>
+      </template>
+    </EmptyState>
 
     <EmptyState
       v-else-if="isEmpty"
