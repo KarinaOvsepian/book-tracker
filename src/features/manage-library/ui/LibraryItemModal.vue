@@ -8,6 +8,7 @@ import {
   useLibraryStore,
   type ReadingStatus,
 } from '@/entities/library-item';
+import { useSessionStore } from '@/entities/session';
 import { BaseModal, TOAST_TYPE, useToastStore } from '@/shared';
 import { libraryItemSchema, type LibraryItemFormValues } from '../model/libraryItemSchema';
 import type { LibraryBookTarget } from '../model/types';
@@ -25,6 +26,7 @@ const emit = defineEmits<{
 }>();
 
 const libraryStore = useLibraryStore();
+const sessionStore = useSessionStore();
 const toastStore = useToastStore();
 
 const STATUS_OPTIONS: Array<{ value: ReadingStatus; label: string }> = [
@@ -54,7 +56,9 @@ const [rating] = defineField('rating');
 const [note] = defineField('note');
 
 const existingItem = computed(() =>
-  props.book ? libraryStore.getItemByWorkId(props.book.workId) : undefined
+  sessionStore.isAuthenticated && props.book
+    ? libraryStore.getItemByWorkId(props.book.workId)
+    : undefined
 );
 
 const modalTitle = computed(() =>
@@ -68,6 +72,17 @@ function resetToDefault(): void {
   emit('dirty-change', false);
 }
 
+function requireAuth(): boolean {
+  if (sessionStore.isAuthenticated) {
+    return true;
+  }
+
+  toastStore.showToast('Увійдіть, щоб керувати бібліотекою', TOAST_TYPE.INFO);
+  resetToDefault();
+  emit('close');
+  return false;
+}
+
 watch(
   () => meta.value.dirty,
   (isDirty) => {
@@ -76,8 +91,14 @@ watch(
 );
 
 watch(
-  [() => props.open, () => props.book],
-  ([isOpen, currentBook]) => {
+  [() => props.open, () => props.book, () => sessionStore.isAuthenticated],
+  ([isOpen, currentBook, isAuthenticated]) => {
+    if (isOpen && !isAuthenticated) {
+      resetToDefault();
+      emit('close');
+      return;
+    }
+
     if (!isOpen || !currentBook) {
       resetToDefault();
       return;
@@ -97,7 +118,7 @@ watch(
 );
 
 const onSubmit = handleSubmit(async (values) => {
-  if (!props.book) {
+  if (!props.book || !requireAuth()) {
     return;
   }
 
@@ -125,7 +146,7 @@ const onSubmit = handleSubmit(async (values) => {
 });
 
 async function handleRemove(): Promise<void> {
-  if (!existingItem.value) {
+  if (!existingItem.value || !requireAuth()) {
     return;
   }
 
@@ -146,7 +167,7 @@ function handleClose(): void {
 </script>
 
 <template>
-  <BaseModal :open="open" :title="modalTitle" @close="handleClose">
+  <BaseModal :open="open && sessionStore.isAuthenticated" :title="modalTitle" @close="handleClose">
     <div v-if="book" class="space-y-5">
       <div
         class="flex items-center gap-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 p-3"

@@ -112,7 +112,7 @@ onUnmounted(() => {
           >
             <span>{{ item.label }}</span>
             <span
-              v-if="item.showCount && libraryStore.totalCount > 0"
+              v-if="item.showCount && sessionStore.isAuthenticated && libraryStore.totalCount > 0"
               class="rounded-full px-1.5 py-0.5 text-xs tabular-nums leading-none"
               :class="
                 isNavActive(item.to)
@@ -221,7 +221,7 @@ onUnmounted(() => {
             >
               <span>{{ item.label }}</span>
               <span
-                v-if="item.showCount && libraryStore.totalCount > 0"
+                v-if="item.showCount && sessionStore.isAuthenticated && libraryStore.totalCount > 0"
                 class="rounded-full px-2 py-0.5 text-xs tabular-nums leading-none"
                 :class="
                   isNavActive(item.to)
