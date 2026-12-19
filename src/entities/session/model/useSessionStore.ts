@@ -25,7 +25,7 @@ export const useSessionStore = defineStore(
 
     function setSession(payload: CreateSessionPayload): UserSession {
       const normalizedName = payload.name.trim();
-      const normalizedEmail = payload.email.trim();
+      const normalizedEmail = payload.email.trim().toLowerCase();
 
       const session: UserSession = {
         id: crypto.randomUUID(),
