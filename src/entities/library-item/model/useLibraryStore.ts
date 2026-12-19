@@ -12,11 +12,37 @@ function delay(ms: number): Promise<void> {
   });
 }
 
+function normalizeUserKey(userKey: string | null): string | null {
+  const normalized = userKey?.trim().toLowerCase() ?? '';
+  return normalized.length > 0 ? normalized : null;
+}
+
+function getBucket(map: Record<string, LibraryItem[]>, userKey: string): LibraryItem[] {
+  return Object.prototype.hasOwnProperty.call(map, userKey) ? (map[userKey] ?? []) : [];
+}
+
+function isItemsByUserRecord(value: unknown): value is Record<string, LibraryItem[]> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false;
+  }
+
+  return Object.values(value).every((bucket) => Array.isArray(bucket));
+}
+
 export const useLibraryStore = defineStore(
   'library',
   () => {
-    const items = ref<LibraryItem[]>([]);
+    const itemsByUser = ref<Record<string, LibraryItem[]>>({});
+    const activeUserKey = ref<string | null>(null);
     const isPending = ref(false);
+
+    const items = computed<LibraryItem[]>(() => {
+      if (!activeUserKey.value) {
+        return [];
+      }
+
+      return getBucket(itemsByUser.value, activeUserKey.value);
+    });
 
     const totalCount = computed(() => items.value.length);
 
@@ -47,19 +73,29 @@ export const useLibraryStore = defineStore(
       return Math.round((sum / ratedItems.length) * 10) / 10;
     });
 
+    function setActiveUser(userKey: string | null): void {
+      activeUserKey.value = normalizeUserKey(userKey);
+    }
+
     function getItemByWorkId(workId: string): LibraryItem | undefined {
       return items.value.find((item) => item.workId === workId);
     }
 
     async function upsertItem(payload: UpsertLibraryItemPayload): Promise<LibraryItem> {
+      const userKey = activeUserKey.value;
+      if (!userKey) {
+        throw new Error('Cannot save library item without an active user session');
+      }
+
       isPending.value = true;
 
       try {
         await delay(MUTATION_DELAY_MS);
 
+        const userItems = getBucket(itemsByUser.value, userKey);
         const now = new Date().toISOString();
-        const existingIndex = items.value.findIndex((item) => item.workId === payload.workId);
-        const existingItem = existingIndex !== -1 ? items.value[existingIndex] : undefined;
+        const existingIndex = userItems.findIndex((item) => item.workId === payload.workId);
+        const existingItem = existingIndex !== -1 ? userItems[existingIndex] : undefined;
 
         if (existingItem) {
           const updatedItem: LibraryItem = {
@@ -68,9 +104,12 @@ export const useLibraryStore = defineStore(
             updatedAt: now,
           };
 
-          const nextItems = [...items.value];
+          const nextItems = [...userItems];
           nextItems[existingIndex] = updatedItem;
-          items.value = nextItems;
+          itemsByUser.value = {
+            ...itemsByUser.value,
+            [userKey]: nextItems,
+          };
 
           return updatedItem;
         }
@@ -87,7 +126,10 @@ export const useLibraryStore = defineStore(
           updatedAt: now,
         };
 
-        items.value = [newItem, ...items.value];
+        itemsByUser.value = {
+          ...itemsByUser.value,
+          [userKey]: [newItem, ...userItems],
+        };
 
         return newItem;
       } finally {
@@ -96,22 +138,38 @@ export const useLibraryStore = defineStore(
     }
 
     async function removeItem(id: string): Promise<void> {
+      const userKey = activeUserKey.value;
+      if (!userKey) {
+        return;
+      }
+
       isPending.value = true;
 
       try {
         await delay(MUTATION_DELAY_MS);
-        items.value = items.value.filter((item) => item.id !== id);
+
+        if (!Object.prototype.hasOwnProperty.call(itemsByUser.value, userKey)) {
+          return;
+        }
+
+        const userItems = getBucket(itemsByUser.value, userKey);
+        itemsByUser.value = {
+          ...itemsByUser.value,
+          [userKey]: userItems.filter((item) => item.id !== id),
+        };
       } finally {
         isPending.value = false;
       }
     }
 
     return {
+      itemsByUser,
       items,
       isPending,
       totalCount,
       countsByStatus,
       averageRating,
+      setActiveUser,
       getItemByWorkId,
       upsertItem,
       removeItem,
@@ -120,11 +178,11 @@ export const useLibraryStore = defineStore(
   {
     persist: {
       key: STORAGE_KEYS.LIBRARY,
-      pick: ['items'],
+      pick: ['itemsByUser'],
       afterHydrate: ({ store }) => {
-        if (!Array.isArray(store.$state.items)) {
+        if (!isItemsByUserRecord(store.$state.itemsByUser)) {
           store.$patch((state) => {
-            state.items = [];
+            state.itemsByUser = {};
           });
         }
       },
