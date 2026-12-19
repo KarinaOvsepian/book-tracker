@@ -111,7 +111,7 @@ async function handleLoggedOut(): Promise<void> {
           <p class="truncate text-sm text-slate-600 dark:text-slate-400">
             {{ sessionStore.user.email }}
           </p>
-          <p v-if="formattedLoginDate" class="text-xs text-slate-400 dark:text-slate-500">
+          <p v-if="formattedLoginDate" class="text-xs text-slate-500 dark:text-slate-400">
             Сесія активна з {{ formattedLoginDate }}
           </p>
         </div>
@@ -152,7 +152,7 @@ async function handleLoggedOut(): Promise<void> {
           class="col-span-2 rounded-2xl border border-slate-200 bg-white p-4 shadow-xs lg:col-span-1 dark:border-slate-800 dark:bg-slate-900"
         >
           <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Середня оцінка</p>
-          <p class="mt-2 text-2xl font-extrabold text-amber-500 tabular-nums">
+          <p class="mt-2 text-2xl font-extrabold text-amber-600 dark:text-amber-500 tabular-nums">
             {{ averageRatingLabel }}
           </p>
         </div>

@@ -252,7 +252,7 @@ function handleClose(): void {
               :class="
                 noteLength > REVIEW_LIMITS.MAX_NOTE_LENGTH
                   ? 'text-rose-600 dark:text-rose-400 font-semibold'
-                  : 'text-slate-400'
+                  : 'text-slate-500 dark:text-slate-400'
               "
             >
               {{ noteLength }} / {{ REVIEW_LIMITS.MAX_NOTE_LENGTH }}
@@ -280,7 +280,7 @@ function handleClose(): void {
           v-if="existingItem"
           type="button"
           :disabled="libraryStore.isPending"
-          class="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2 text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 disabled:opacity-50 transition-colors"
+          class="rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 px-3.5 py-2 text-sm font-medium text-rose-700 dark:text-rose-400 hover:bg-rose-100 dark:hover:bg-rose-900/50 disabled:opacity-50 transition-colors"
           @click="handleRemove"
         >
           Видалити

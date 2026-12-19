@@ -47,6 +47,7 @@ watch(
     <div class="flex gap-4">
       <RouterLink
         :to="bookRoute"
+        :aria-label="`Відкрити «${item.title}»`"
         class="aspect-[2/3] w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 sm:w-24 dark:bg-slate-800"
       >
         <img
@@ -87,7 +88,7 @@ watch(
             <span>{{ item.rating }} / 10</span>
           </span>
 
-          <span v-if="formattedUpdatedAt" class="text-xs text-slate-400 dark:text-slate-500">
+          <span v-if="formattedUpdatedAt" class="text-xs text-slate-500 dark:text-slate-400">
             Оновлено {{ formattedUpdatedAt }}
           </span>
         </div>

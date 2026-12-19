@@ -1,8 +1,13 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { BookCard, BookCardSkeleton } from '@/entities/book';
+import { BookCard, BookCardSkeleton, type Book } from '@/entities/book';
+import {
+  LibraryActionButton,
+  LibraryItemModal,
+  type LibraryBookTarget,
+} from '@/features/manage-library';
 import { useBookPrefetch } from '@/features/prefetch-book';
 import { BookSearchInput } from '@/features/search-books';
 import { BookSortSelect } from '@/features/sort-books';
@@ -28,6 +33,9 @@ const {
   retry,
 } = useBookCatalog();
 
+const isLibraryModalOpen = ref(false);
+const selectedLibraryBook = ref<LibraryBookTarget | null>(null);
+
 const isEmpty = computed(() => status.value === CATALOG_STATUS.SUCCESS && items.value.length === 0);
 const isInvalidQuery = computed(() => status.value === CATALOG_STATUS.INVALID_QUERY);
 const hasBooks = computed(() => status.value === CATALOG_STATUS.SUCCESS && items.value.length > 0);
@@ -39,6 +47,20 @@ function openBook(workId: string): void {
 
 function onBookIntent(workId: string): void {
   void prefetchBook(workId);
+}
+
+function openLibraryModal(book: Book): void {
+  selectedLibraryBook.value = {
+    workId: book.workId,
+    title: book.title,
+    authorName: book.authorNames.join(', ') || 'Автор невідомий',
+    coverUrl: book.coverUrl ?? '',
+  };
+  isLibraryModalOpen.value = true;
+}
+
+function closeLibraryModal(): void {
+  isLibraryModalOpen.value = false;
 }
 
 function changePage(nextPage: number): void {
@@ -116,7 +138,15 @@ function changePage(nextPage: number): void {
     <template v-else>
       <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         <li v-for="book in items" :key="book.workId" class="flex">
-          <BookCard :book="book" class="w-full" @select="openBook" @intent="onBookIntent" />
+          <BookCard :book="book" class="w-full" @select="openBook" @intent="onBookIntent">
+            <template #actions>
+              <LibraryActionButton
+                :work-id="book.workId"
+                full-width
+                @click="openLibraryModal(book)"
+              />
+            </template>
+          </BookCard>
         </li>
       </ul>
 
@@ -127,5 +157,11 @@ function changePage(nextPage: number): void {
         @change="changePage"
       />
     </template>
+
+    <LibraryItemModal
+      :open="isLibraryModalOpen"
+      :book="selectedLibraryBook"
+      @close="closeLibraryModal"
+    />
   </section>
 </template>
