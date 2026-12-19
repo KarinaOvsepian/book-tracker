@@ -121,6 +121,13 @@ export const useLibraryStore = defineStore(
     persist: {
       key: STORAGE_KEYS.LIBRARY,
       pick: ['items'],
+      afterHydrate: ({ store }) => {
+        if (!Array.isArray(store.$state.items)) {
+          store.$patch((state) => {
+            state.items = [];
+          });
+        }
+      },
     },
   }
 );
