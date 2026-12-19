@@ -1,7 +1,21 @@
 <script setup lang="ts">
+import { watch } from 'vue';
 import { RouterView } from 'vue-router';
+import { useLibraryStore } from '@/entities/library-item';
+import { useSessionStore } from '@/entities/session';
 import { ToastContainer } from '@/shared';
 import { AppHeader } from '@/widgets/header';
+
+const sessionStore = useSessionStore();
+const libraryStore = useLibraryStore();
+
+watch(
+  () => sessionStore.user?.email ?? null,
+  (email) => {
+    libraryStore.setActiveUser(email);
+  },
+  { immediate: true }
+);
 </script>
 
 <template>
